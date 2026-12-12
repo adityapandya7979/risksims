@@ -2,6 +2,8 @@
 
 **Explore uncertainty. Quantify downside.**
 
+[Launch the live simulator](https://risksims.vercel.app/) · [Read the methodology](https://risksims.vercel.app/methodology)
+
 RiskSims is a browser-based Monte Carlo portfolio risk simulator. Change the holdings, compare two allocations under the same shocks and explore the difference between losing money at the horizon and suffering a drawdown along the way.
 
 ![Synthetic portfolio simulation in RiskSims](docs/dashboard.png)
@@ -90,9 +92,9 @@ The Playwright smoke test needs installed Google Chrome and a production build. 
 
 ## GitHub and Vercel
 
-Create an empty GitHub repository named `risksims` under the approved owner and visibility. Add its URL as origin and push main. Verify the remote commit matches the local HEAD. For a preview, link the project root to the intended Vercel team and use a preview deployment without production promotion. Use the Next.js preset, Node 24, npm lockfile and default output. No runtime secrets are required.
+[RiskSims on Vercel](https://risksims.vercel.app/) runs from the [public GitHub repository](https://github.com/adityapandya7979/risksims). The production build uses the Next.js preset, Node.js 24, the npm lockfile and the default output directory. The project root is the repository root. No runtime secrets are required.
 
-Keep production gated until approval. Once approved, connect the GitHub repository for automatic deployments with main as the production branch and feature branches for previews. Verify the worker and synthetic demo on the deployed site and add the verified live URL here. Configure the GitHub and profile links in `app/about/page.tsx`.
+To deploy a fork, import the repository in Vercel and select the settings above. For automatic deployments, connect GitHub under Project Settings → Git and use `main` for production and feature branches for previews. After deploying, check that the synthetic simulation completes and that changing the initial investment updates the results.
 
 ## License
 
