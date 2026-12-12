@@ -1,0 +1,11 @@
+.venv/
+local/
+research/
+docs/
+tests/
+.scratch/
+*.log
+*.private.json
+*.csv
+*.parquet
+.env*

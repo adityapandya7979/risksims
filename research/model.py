@@ -23,7 +23,7 @@ def factor(cov):
 
 def account(paths, w, capital):
     relative = np.exp(paths.cumsum(axis=1))
-    values = capital * (relative @ w)
+    values = capital * ((relative * w).sum(axis=2) / w.sum())
     if not np.isfinite(values).all() or (values <= 0).any():
         raise OverflowError()
     return np.column_stack((np.full(len(paths), capital), values))
@@ -45,6 +45,8 @@ def simulate(
         raise ValueError("Returns or weights")
     if (
         method not in ("Gaussian", "Bootstrap")
+        or not all(isinstance(x, (int, np.integer)) for x in (days, n, seed))
+        or not 0 <= seed <= 4294967295
         or not 1 <= days <= 504
         or not 1 <= n <= 50000
         or not 0 < capital <= 1e12
@@ -52,8 +54,10 @@ def simulate(
         raise ValueError("Parameters")
     rng = np.random.default_rng(seed)
     mu = r.mean(0)
+    constant = np.ptp(r, axis=0) == 0
+    mu[constant] = r[0, constant]
     if method == "Gaussian":
-        L = factor(np.atleast_2d(np.cov(r.T)))
+        L = factor((r - mu).T @ (r - mu) / (len(r) - 1))
     out = np.empty((n, days + 1))
     for i in range(0, n, 256):
         shape = (min(n - i, 256), days)

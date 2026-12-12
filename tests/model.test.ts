@@ -108,3 +108,37 @@ it("reproduces Gaussian paths and responds to capital", () => {
     2 * a.stats.expected,
   );
 });
+it("preserves zero-drift constant shocks and rejects overflow", () => {
+  const d = { ...dataset, prices: dataset.prices.map((_, i) => [2 ** i, 1]) };
+  const r = simulate(d, { ...c, zero: true });
+  expect(r.stats.loss0).toBe(0);
+  expect(r.stats.volatility).toBe(0);
+  expect(() =>
+    simulate(
+      { ...d, prices: d.prices.map((_, i) => [10 ** (i * 10), 1]) },
+      { ...c, days: 504 },
+    ),
+  ).toThrow(/overflow/);
+});
+it("estimates correlated Gaussian shocks on the first day", () => {
+  const d = {
+    ...dataset,
+    prices: dataset.prices.map((_, i) => [
+      Math.exp(0.03 * Math.sin(i)),
+      Math.exp(0.02 * Math.sin(i) + 0.01 * Math.cos(i)),
+    ]),
+  };
+  const a = simulate(d, { ...c, weights: { A: 100, B: 0 } });
+  const b = simulate(d, { ...c, weights: { A: 0, B: 100 } });
+  const logs = (paths: number[][]) =>
+    paths.map((row) => Math.log(row[1] / 100));
+  const x = logs(a.paths),
+    y = logs(b.paths);
+  const center = (v: number[]) =>
+    v.map((t) => t - v.reduce((i, j) => i + j) / v.length);
+  const dot = (u: number[], v: number[]) =>
+    center(u).reduce((s, t, i) => s + t * center(v)[i], 0);
+  expect(
+    Math.abs(dot(x, y) / Math.sqrt(dot(x, x) * dot(y, y)) - a.corr[0][1]),
+  ).toBeLessThan(0.1);
+});

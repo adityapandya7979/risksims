@@ -164,7 +164,14 @@ export function simulate(
   const rows = d.prices
     .slice(1)
     .map((row, t) => idx.map((i) => Math.log(row[i] / d.prices[t][i])));
-  const mu = idx.map((_, i) => mean(rows.map((r) => r[i])));
+  const mu = idx.map((_, i) =>
+    rows.every((r) => r[i] === rows[0][i])
+      ? rows[0][i]
+      : mean(rows.map((r) => r[i])),
+  );
+  // Remove machine rounding in percentage totals (e.g. six equal positions).
+  const total = w.reduce((a, b) => a + b, 0);
+  const otherTotal = alt?.reduce((a, b) => a + b, 0) ?? 1;
   const cov = mu.map((a, i) =>
     mu.map(
       (b, j) =>
@@ -216,7 +223,7 @@ export function simulate(
           );
         value += assets[i] * w[i];
       }
-      value *= capital;
+      value = (value / total) * capital;
       grid[t][k] = value;
       peak = Math.max(value, peak);
       worst = Math.max(worst, 1 - value / peak);
@@ -230,7 +237,9 @@ export function simulate(
     dd.push(worst);
     end.push(prev);
     if (alt)
-      other.push(capital * assets.reduce((v, x, i) => v + x * alt[i], 0));
+      other.push(
+        (capital / otherTotal) * assets.reduce((v, x, i) => v + x * alt[i], 0),
+      );
     if (spy) benchmark.push(capital * assets[spyIndex]);
   }
   const fan = grid.map((r, i) => {
